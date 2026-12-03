@@ -1,15 +1,15 @@
 {
   "source": "https://data.assemblee-nationale.fr/static/openData/repository/17/vp/syceronbrut/syseron.xml.zip",
-  "last_modified": "Tue, 01 Dec 2026 03:05:44 GMT",
-  "etag": "\"3cb9336-66189cd5f8843\"",
-  "content_length": "63673142",
-  "octets": 63673142,
-  "sha256": "c05e78d3499501fa032dbfd05a332a38f4246bcec15aa6d0c661b0831ce223dc",
-  "membres": 681,
+  "last_modified": "Wed, 02 Dec 2026 03:05:37 GMT",
+  "etag": "\"3ceab63-6619deacaae75\"",
+  "content_length": "63875939",
+  "octets": 63875939,
+  "sha256": "c3c8414941610e753067de080522a8d72cb23e5d88990151a6e54dc64a6b34ef",
+  "membres": 683,
   "legislature_suivante": {
     "url": "https://data.assemblee-nationale.fr/static/openData/repository/18/vp/syceronbrut/syseron.xml.zip",
     "http": 404
   },
-  "relaye_a": "2026-12-01T21:46:43Z",
-  "execution": "https://github.com/amazonmerlin-beep/banjo-flux/actions/runs/46752337098"
+  "relaye_a": "2026-12-03T02:51:52Z",
+  "execution": "https://github.com/amazonmerlin-beep/banjo-flux/actions/runs/47023059879"
 }
