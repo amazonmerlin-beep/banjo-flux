@@ -30,10 +30,32 @@ jobs:
       - name: télécharger le flux
         run: |
           set -euo pipefail
+          # Le CDN de l'Assemblée coupe des connexions HTTP/2 en route (« stream was not closed
+          # cleanly », 18, 19, 26 et 27 décembre 2026). En HTTP/1.1, et chaque essai reprend où
+          # le précédent s'est arrêté. Les en-têtes viennent d'un HEAD : une reprise ne donne
+          # que la taille de son morceau.
           mkdir -p sortie && cd sortie
-          curl -fsS --retry 5 --retry-all-errors --connect-timeout 30 -m 900 \
-            -A "$UA" -D ../entetes.txt -o syseron.xml.zip "$FLUX"
-          cat ../entetes.txt
+          z=syseron.xml.zip
+          for essai in 1 2 3 4 5 6 7 8; do
+            [ "$essai" -eq 1 ] || sleep $((essai * 10))
+            curl -fsSI --http1.1 --connect-timeout 30 -m 60 -A "$UA" -o ../entetes.txt "$FLUX" || continue
+            attendu=$(tr -d '\r' < ../entetes.txt | sed -n 's/^[Cc]ontent-[Ll]ength: *//p' | tail -n 1)
+            marque=$(tr -d '\r' < ../entetes.txt | sed -n 's/^[Ee][Tt]ag: *//p' | tail -n 1)
+            [[ "$attendu" =~ ^[0-9]+$ ]] || { echo "essai $essai : taille non annoncée" >&2; continue; }
+            # Le flux a été réécrit entre deux essais : on repart de zéro.
+            [ "$marque" = "$(cat ../marque.txt 2>/dev/null || true)" ] || rm -f "$z"
+            echo "$marque" > ../marque.txt
+            recu=$(stat -c %s "$z" 2>/dev/null || echo 0)
+            if [ "$recu" -lt "$attendu" ]; then
+              curl -fsS --http1.1 --connect-timeout 30 -m 300 -A "$UA" -C - -o "$z" "$FLUX" || true
+              recu=$(stat -c %s "$z" 2>/dev/null || echo 0)
+            fi
+            echo "essai $essai : $recu octets sur $attendu"
+            [ "$recu" -ne "$attendu" ] || { cat ../entetes.txt; exit 0; }
+            [ "$recu" -le "$attendu" ] || rm -f "$z"
+          done
+          echo "flux incomplet après 8 essais" >&2
+          exit 1
 
       - name: vérifier le zip
         run: |
